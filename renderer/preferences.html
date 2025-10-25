@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preferences</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #111111;
+      color: #ffffff;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: default;
+    }
+
+    .preferences-container {
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .form-group {
+      background: rgba(187, 160, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(187, 160, 255, 0.2);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    input[type="url"] {
+      width: 100%;
+      background: rgba(187, 160, 255, 0.08);
+      border: 1px solid rgba(187, 160, 255, 0.3);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin-bottom: 6px;
+      -webkit-user-select: text;
+      user-select: text;
+      cursor: text;
+    }
+
+    input[type="url"]:focus {
+      outline: 2px solid #bba0ff;
+      outline-offset: 2px;
+      border-color: #bba0ff;
+    }
+
+    input[aria-invalid="true"] {
+      border-color: #ff6b6b;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .help-text {
+      font-size: 11px;
+      opacity: 0.6;
+      line-height: 1.4;
+    }
+
+    .warning {
+      background: rgba(255, 160, 0, 0.1);
+      border: 1px solid rgba(255, 160, 0, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .warning-icon {
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button {
+      background: rgba(187, 160, 255, 0.1);
+      border: 1px solid rgba(187, 160, 255, 0.3);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: rgba(187, 160, 255, 0.2);
+      border-color: rgba(187, 160, 255, 0.4);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus {
+      outline: 2px solid #bba0ff;
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: #bba0ff;
+      color: #111111;
+      border-color: #bba0ff;
+    }
+
+    button.primary:hover {
+      background: #c9b3ff;
+      border-color: #c9b3ff;
+    }
+
+    .error {
+      color: #ff6b6b;
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="preferences-container" role="dialog" aria-labelledby="dialog-title">
+    <h1 id="dialog-title">Preferences</h1>
+
+    <div class="form-group">
+      <label for="server-url">LibreChat Server URL</label>
+      <input
+        type="url"
+        id="server-url"
+        aria-describedby="help-text error-text"
+        aria-invalid="false"
+        aria-required="true"
+        placeholder="https://librechat.example.com"
+        required
+      >
+      <div class="help-text" id="help-text">The URL of your LibreChat server</div>
+      <div class="error" id="error-text" role="alert" aria-live="polite">
+        Please enter a valid URL
+      </div>
+
+      <div class="warning">
+        <span class="warning-icon">⚠️</span>
+        <strong>Note:</strong> Changing the server URL will reload the app and you may need to log in again.
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button id="cancel-btn" type="button">Cancel</button>
+      <button id="save-btn" type="button" class="primary">Save</button>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const urlParams = new URLSearchParams(window.location.search);
+    const serverUrl = urlParams.get('serverUrl') || '';
+
+    // Populate form
+    document.getElementById('server-url').value = serverUrl;
+
+    // Enhanced URL validation
+    function isValidUrl(string) {
+      try {
+        const url = new URL(string);
+
+        // Only allow HTTP/HTTPS
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+          return false;
+        }
+
+        // Validate hostname format
+        const hostnameRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+        if (!hostnameRegex.test(url.hostname)) {
+          return false;
+        }
+
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Handle save
+    document.getElementById('save-btn').addEventListener('click', () => {
+      let serverUrlValue = document.getElementById('server-url').value.trim();
+      const input = document.getElementById('server-url');
+      const error = document.getElementById('error-text');
+
+      // Validate URL
+      if (!serverUrlValue || !isValidUrl(serverUrlValue)) {
+        input.setAttribute('aria-invalid', 'true');
+        error.classList.add('show');
+        input.focus();
+        return;
+      }
+
+      // Remove trailing slash if present
+      serverUrlValue = serverUrlValue.replace(/\/$/, '');
+
+      // Send settings to main process
+      ipcRenderer.send('preferences-save', {
+        serverUrl: serverUrlValue
+      });
+    });
+
+    // Handle cancel
+    document.getElementById('cancel-btn').addEventListener('click', () => {
+      window.close();
+    });
+
+    // Clear error on input
+    document.getElementById('server-url').addEventListener('input', () => {
+      const input = document.getElementById('server-url');
+      const error = document.getElementById('error-text');
+
+      input.setAttribute('aria-invalid', 'false');
+      error.classList.remove('show');
+    });
+
+    // Handle ESC key to close
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.close();
+      }
+    });
+
+    // Handle Enter key to save
+    document.getElementById('server-url').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('save-btn').click();
+      }
+    });
+  </script>
+</body>
+</html>

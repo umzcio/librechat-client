@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to LibreChat</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #111111;
+      color: #ffffff;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: default;
+    }
+
+    .setup-container {
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .app-icon {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 24px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      opacity: 0.8;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      background: rgba(187, 160, 255, 0.05);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(187, 160, 255, 0.2);
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    input[type="url"] {
+      width: 100%;
+      background: rgba(187, 160, 255, 0.08);
+      border: 1px solid rgba(187, 160, 255, 0.3);
+      color: white;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin-bottom: 8px;
+      -webkit-user-select: text;
+      user-select: text;
+      cursor: text;
+      transition: all 0.2s;
+    }
+
+    input[type="url"]:focus {
+      outline: none;
+      border-color: #bba0ff;
+      box-shadow: 0 0 0 3px rgba(187, 160, 255, 0.1);
+    }
+
+    input[aria-invalid="true"] {
+      border-color: #ff6b6b;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .help-text {
+      font-size: 13px;
+      opacity: 0.7;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .error {
+      color: #ff6b6b;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .examples {
+      background: rgba(187, 160, 255, 0.05);
+      border: 1px solid rgba(187, 160, 255, 0.15);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    .examples-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+
+    .examples ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .examples li {
+      padding: 3px 0;
+      opacity: 0.7;
+      font-family: 'Monaco', 'Courier New', monospace;
+    }
+
+    button {
+      width: 100%;
+      background: #bba0ff;
+      color: #111111;
+      border: 1px solid #bba0ff;
+      padding: 12px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: #c9b3ff;
+      border-color: #c9b3ff;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 11px;
+      opacity: 0.5;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="setup-container">
+    <div class="app-icon">
+      <img src="../assets/icon.svg" alt="LibreChat">
+    </div>
+
+    <h1>Welcome to LibreChat</h1>
+    <p class="subtitle">
+      Connect to your LibreChat server to get started
+    </p>
+
+    <div class="form-group">
+      <label for="server-url">LibreChat Server URL</label>
+      <input
+        type="url"
+        id="server-url"
+        aria-describedby="help-text error-text"
+        aria-invalid="false"
+        aria-required="true"
+        placeholder="https://librechat.example.com"
+        required
+        autofocus
+      >
+      <div class="help-text" id="help-text">
+        Enter the full URL of your LibreChat instance
+      </div>
+      <div class="error" id="error-text" role="alert" aria-live="polite">
+        Please enter a valid URL (must start with http:// or https://)
+      </div>
+
+      <div class="examples">
+        <div class="examples-title">Example URLs:</div>
+        <ul>
+          <li>https://librechat.yourcompany.com</li>
+          <li>https://chat.example.com</li>
+          <li>http://localhost:3080</li>
+        </ul>
+      </div>
+    </div>
+
+    <button id="continue-btn" onclick="handleContinue()">Continue</button>
+
+    <p class="footer-note">
+      You can change this later in Preferences
+    </p>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    // Enhanced URL validation
+    function isValidUrl(string) {
+      try {
+        const url = new URL(string);
+
+        // Only allow HTTP/HTTPS
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+          return false;
+        }
+
+        // Validate hostname format
+        const hostnameRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+        if (!hostnameRegex.test(url.hostname)) {
+          return false;
+        }
+
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function handleContinue() {
+      const input = document.getElementById('server-url');
+      const error = document.getElementById('error-text');
+      const continueBtn = document.getElementById('continue-btn');
+
+      let serverUrl = input.value.trim();
+
+      // Validate URL
+      if (!serverUrl || !isValidUrl(serverUrl)) {
+        input.setAttribute('aria-invalid', 'true');
+        error.classList.add('show');
+        input.focus();
+        return;
+      }
+
+      // Remove trailing slash if present
+      serverUrl = serverUrl.replace(/\/$/, '');
+
+      // Disable button to prevent double-submission
+      continueBtn.disabled = true;
+      continueBtn.textContent = 'Connecting...';
+
+      // Send to main process
+      ipcRenderer.send('setup-complete', { serverUrl });
+    }
+
+    // Clear error on input
+    document.getElementById('server-url').addEventListener('input', () => {
+      const input = document.getElementById('server-url');
+      const error = document.getElementById('error-text');
+
+      input.setAttribute('aria-invalid', 'false');
+      error.classList.remove('show');
+    });
+
+    // Handle Enter key
+    document.getElementById('server-url').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleContinue();
+      }
+    });
+  </script>
+</body>
+</html>

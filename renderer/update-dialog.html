@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #111111;
+      color: #ffffff;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: default;
+      -webkit-app-region: drag;
+    }
+
+    .update-container {
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      -webkit-app-region: no-drag;
+    }
+
+    .icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .message {
+      font-size: 14px;
+      line-height: 1.6;
+      opacity: 0.9;
+      margin-bottom: 24px;
+    }
+
+    .version-info {
+      background: rgba(187, 160, 255, 0.1);
+      border: 1px solid rgba(187, 160, 255, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+
+    .progress-container {
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(187, 160, 255, 0.15);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #bba0ff;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    button {
+      background: rgba(187, 160, 255, 0.1);
+      border: 1px solid rgba(187, 160, 255, 0.3);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: rgba(187, 160, 255, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: #bba0ff;
+      color: #111111;
+      border-color: #bba0ff;
+    }
+
+    button.primary:hover {
+      background: #c9b3ff;
+      border-color: #c9b3ff;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="update-container">
+    <div class="icon" id="icon">🔄</div>
+    <h1 id="title">Update Available</h1>
+    <p class="message" id="message">A new version of LibreChat is available!</p>
+
+    <div class="version-info hidden" id="version-info">
+      <strong>Version <span id="version">-</span></strong>
+    </div>
+
+    <div class="progress-container" id="progress-container">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-text" id="progress-text">Downloading...</div>
+    </div>
+
+    <div class="buttons" id="buttons">
+      <button id="secondary-btn" onclick="handleSecondary()">Later</button>
+      <button id="primary-btn" class="primary" onclick="handlePrimary()">Download</button>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const type = urlParams.get('type');
+    const version = urlParams.get('version');
+
+    // Configure dialog based on type
+    const icon = document.getElementById('icon');
+    const title = document.getElementById('title');
+    const message = document.getElementById('message');
+    const versionInfo = document.getElementById('version-info');
+    const versionSpan = document.getElementById('version');
+    const primaryBtn = document.getElementById('primary-btn');
+    const secondaryBtn = document.getElementById('secondary-btn');
+    const buttons = document.getElementById('buttons');
+    const progressContainer = document.getElementById('progress-container');
+
+    switch (type) {
+      case 'available':
+        icon.textContent = '🆕';
+        title.textContent = 'Update Available';
+        message.textContent = 'A new version of LibreChat is available!';
+        versionInfo.classList.remove('hidden');
+        versionSpan.textContent = version;
+        primaryBtn.textContent = 'Download';
+        secondaryBtn.textContent = 'Later';
+        break;
+
+      case 'downloading':
+        icon.textContent = '⬇️';
+        title.textContent = 'Downloading Update';
+        message.textContent = 'Please wait while we download the update...';
+        progressContainer.style.display = 'block';
+        buttons.classList.add('hidden');
+        break;
+
+      case 'ready':
+        icon.textContent = '✅';
+        title.textContent = 'Update Ready';
+        message.textContent = 'The update has been downloaded and is ready to install.';
+        primaryBtn.textContent = 'Install Now';
+        secondaryBtn.textContent = 'Install Later';
+        break;
+
+      case 'up-to-date':
+        icon.textContent = '✓';
+        title.textContent = 'You\'re Up to Date';
+        message.textContent = 'You\'re already running the latest version of LibreChat.';
+        secondaryBtn.classList.add('hidden');
+        primaryBtn.textContent = 'OK';
+        primaryBtn.classList.remove('primary');
+        break;
+
+      case 'error':
+        icon.textContent = '⚠️';
+        title.textContent = 'Update Check Failed';
+        message.textContent = 'Unable to check for updates. Please try again later.';
+        secondaryBtn.classList.add('hidden');
+        primaryBtn.textContent = 'OK';
+        primaryBtn.classList.remove('primary');
+        break;
+
+      case 'dev-mode':
+        icon.textContent = '🛠️';
+        title.textContent = 'Development Mode';
+        message.textContent = 'Auto-updates are disabled in development mode.';
+        secondaryBtn.classList.add('hidden');
+        primaryBtn.textContent = 'OK';
+        primaryBtn.classList.remove('primary');
+        break;
+    }
+
+    function handlePrimary() {
+      ipcRenderer.send('update-dialog-response', 'primary');
+    }
+
+    function handleSecondary() {
+      ipcRenderer.send('update-dialog-response', 'secondary');
+    }
+
+    // Listen for download progress
+    ipcRenderer.on('download-progress', (event, progress) => {
+      if (type === 'available') {
+        // Switch to downloading view
+        icon.textContent = '⬇️';
+        title.textContent = 'Downloading Update';
+        message.textContent = 'Please wait while we download the update...';
+        progressContainer.style.display = 'block';
+        buttons.classList.add('hidden');
+      }
+
+      const progressFill = document.getElementById('progress-fill');
+      const progressText = document.getElementById('progress-text');
+
+      progressFill.style.width = `${progress.percent}%`;
+      progressText.textContent = `${Math.round(progress.percent)}% - ${progress.transferred} MB / ${progress.total} MB`;
+    });
+
+    // Handle ESC key to close (for non-critical dialogs)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && (type === 'up-to-date' || type === 'error' || type === 'dev-mode')) {
+        handlePrimary();
+      } else if (e.key === 'Escape') {
+        handleSecondary();
+      }
+    });
+  </script>
+</body>
+</html>
